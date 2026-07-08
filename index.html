@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Imperfetto e Passato Prossimo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green:    #72C743;
+    --green-dk: #3E7A2A;
+    --blue:     #2E6DA4;
+    --blue-dk:  #1F4E79;
+    --bg:       #EFEFED;
+    --white:    #FFFFFF;
+    --gray:     #46453F;
+    --line:     #C9C9C5;
+    --red:      #C0392B;
+    --red-bg:   #FDECEA;
+    --green-bg: #E7F4DD;
+    --blue-bg:  #DEEAF5;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 1.25rem 1rem 3rem;
+    color: var(--gray);
+  }
+
+  /* Header */
+  .header {
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 1rem;
+  }
+
+  .logo {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--blue-dk);
+    margin-bottom: 0.15rem;
+  }
+
+  .logo span { color: var(--green-dk); }
+
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--gray);
+  }
+
+  .score-label { color: var(--green-dk); }
+
+  .progress-bar {
+    height: 6px;
+    background: #D6D6D3;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  /* Card */
+  .card {
+    background: var(--white);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 6px 24px rgba(46,109,164,0.10);
+  }
+
+  .section-badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0.2rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 0.9rem;
+  }
+
+  .badge-blue   { background: var(--blue-bg);  color: var(--blue-dk); }
+  .badge-green  { background: var(--green-bg); color: var(--green-dk); }
+  .badge-orange { background: #FFF0E0; color: #A0510A; }
+
+  .question {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--blue-dk);
+    line-height: 1.45;
+    margin-bottom: 1.2rem;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1.1rem; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background: #F5F5F3;
+    border: 2px solid #E0E0DC;
+    border-radius: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--gray);
+    text-align: left;
+    width: 100%;
+  }
+
+  .option:active { transform: scale(0.98); }
+
+  .option.selected {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+    color: var(--blue-dk);
+    font-weight: 600;
+  }
+
+  .option.correct {
+    background: var(--green-bg);
+    border-color: var(--green);
+    color: var(--green-dk);
+    font-weight: 700;
+  }
+
+  .option.wrong {
+    background: var(--red-bg);
+    border-color: var(--red);
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .option.disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .option-letter {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid #C9C9C5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .option.selected   .option-letter { border-color: var(--blue);  color: var(--blue); }
+  .option.correct    .option-letter { border-color: var(--green); color: var(--green-dk); }
+  .option.wrong      .option-letter { border-color: var(--red);   color: var(--red); }
+
+  /* Explanation */
+  .explanation {
+    border-radius: 0.75rem;
+    padding: 0.8rem 1rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin-bottom: 1.1rem;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .explanation.correct-exp { background: var(--green-bg); color: var(--green-dk); border: 1px solid var(--green); }
+  .explanation.wrong-exp   { background: var(--red-bg);   color: var(--red);       border: 1px solid #E74C3C; }
+  .explanation strong { font-weight: 700; }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 0.8rem;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn:active { transform: scale(0.97); }
+  .btn-blue  { background: var(--blue);  color: var(--white); }
+  .btn-green { background: var(--green); color: var(--white); }
+  .btn-gray  { background: #C9C9C5; color: var(--white); cursor: default; }
+
+  /* Result screen */
+  .result {
+    background: var(--white);
+    border-radius: 1.25rem;
+    padding: 2rem 1.5rem;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 6px 24px rgba(46,109,164,0.10);
+    text-align: center;
+    display: none;
+  }
+
+  .result.show { display: block; }
+  .card.hide   { display: none; }
+
+  .emoji-big { font-size: 3.2rem; margin-bottom: 0.5rem; }
+
+  .result h2 {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--blue-dk);
+    margin-bottom: 0.3rem;
+  }
+
+  .result p {
+    font-size: 0.95rem;
+    color: var(--gray);
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .score-box {
+    background: var(--bg);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .score-big {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 900;
+    font-size: 2.6rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .score-pct { font-size: 0.9rem; color: var(--gray); }
+
+  .result-bar { background: #D6D6D3; border-radius: 999px; height: 8px; margin-top: 0.9rem; overflow: hidden; }
+  .result-fill { height: 100%; border-radius: 999px; transition: width 1.2s ease; }
+
+  .section-results { text-align: left; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.45rem; }
+
+  .section-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.88rem;
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    justify-content: center;
+    margin-top: 0.9rem;
+    max-width: 480px;
+  }
+
+  .legend-pill {
+    border-radius: 999px;
+    padding: 0.18rem 0.65rem;
+    font-size: 0.73rem;
+    font-weight: 600;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Italian Tutoring <span>· Quiz</span></div>
+  <div class="progress-row">
+    <span id="q-counter">Domanda 1 di 12</span>
+    <span class="score-label" id="score-label">0 corrette</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<div class="card" id="quiz-card">
+  <div id="section-badge" class="section-badge badge-blue">Grammatica</div>
+  <div class="question" id="question-text"></div>
+  <div class="options" id="options"></div>
+  <div class="explanation" id="explanation"></div>
+  <button class="btn btn-gray" id="btn-confirm" onclick="confirm_answer()">Conferma</button>
+  <button class="btn btn-green hidden" id="btn-next" onclick="next_question()">Prossima →</button>
+</div>
+
+<div class="result" id="result-screen">
+  <div class="emoji-big" id="result-emoji">🎉</div>
+  <h2>Quiz completato!</h2>
+  <p id="result-msg"></p>
+  <div class="score-box">
+    <div class="score-big" id="result-score"></div>
+    <div class="score-pct" id="result-pct"></div>
+    <div class="result-bar"><div class="result-fill" id="result-fill" style="width:0%"></div></div>
+  </div>
+  <div class="section-results" id="section-results"></div>
+  <button class="btn btn-green" onclick="restart()">Riprova</button>
+</div>
+
+<div class="legend">
+  <span class="legend-pill badge-blue">Uso dei tempi</span>
+  <span class="legend-pill badge-green">Forma verbale</span>
+  <span class="legend-pill" style="background:#FFF0E0;color:#A0510A;">Contrasto</span>
+  <span class="legend-pill" style="background:#F0EAF8;color:#6B3FA0;">Avverbi di luogo</span>
+  <span class="legend-pill" style="background:#E0F4F0;color:#2A7A6A;">Ripasso</span>
+</div>
+
+<script>
+const questions = [
+  {
+    section: "Uso dei tempi",
+    badge: "badge-blue",
+    q: "Da bambina, Sofia ___ (abitare) a Napoli con la sua famiglia.",
+    opts: ["ha abitato", "abitava", "abita", "abiterà"],
+    ans: 1,
+    exp: "<strong>Abitava</strong> è corretto. L'imperfetto si usa per descrivere situazioni abituali o continuative nel passato: Sofia abitava a Napoli per un periodo di tempo non definito."
+  },
+  {
+    section: "Uso dei tempi",
+    badge: "badge-blue",
+    q: "Ieri Sofia ___ (andare) al negozio di abbigliamento in centro.",
+    opts: ["andava", "va", "è andata", "andò"],
+    ans: 2,
+    exp: "<strong>È andata</strong> è corretto. Il passato prossimo si usa per azioni concluse in un momento preciso nel passato: 'ieri' indica un momento specifico."
+  },
+  {
+    section: "Uso dei tempi",
+    badge: "badge-blue",
+    q: "Mentre ___ (camminare) verso casa, ho trovato un portafoglio.",
+    opts: ["ho camminato", "cammino", "camminavo", "camminerò"],
+    ans: 2,
+    exp: "<strong>Camminavo</strong> è corretto. L'imperfetto descrive l'azione in corso di sfondo ('mentre camminavo'), mentre il passato prossimo descrive l'evento improvviso ('ho trovato')."
+  },
+  {
+    section: "Forma verbale",
+    badge: "badge-green",
+    q: "Quale forma è corretta? Imperfetto di 'essere' alla terza persona singolare.",
+    opts: ["è stato", "è", "era", "sarà"],
+    ans: 2,
+    exp: "<strong>Era</strong> è l'imperfetto di 'essere' alla terza persona singolare. Esempio: 'Il negozio era grande e luminoso.'"
+  },
+  {
+    section: "Forma verbale",
+    badge: "badge-green",
+    q: "Completa: Quando ero piccola, ogni estate ___ (andare) dai nonni.",
+    opts: ["sono andata", "andavo", "vado", "andrò"],
+    ans: 1,
+    exp: "<strong>Andavo</strong> è corretto. 'Ogni estate' indica un'abitudine ripetuta nel passato: si usa l'imperfetto."
+  },
+  {
+    section: "Contrasto",
+    badge: "badge-orange",
+    q: "Scegli la frase corretta.",
+    opts: [
+      "Ieri faceva bello, quindi siamo andati al mare.",
+      "Ieri faceva bello, quindi andavamo al mare.",
+      "Ieri ha fatto bello, quindi siamo andati al mare.",
+      "Ieri ha fatto bello, quindi andavamo al mare."
+    ],
+    ans: 0,
+    exp: "<strong>Ieri faceva bello, quindi siamo andati al mare.</strong> — 'Faceva bello' descrive le condizioni meteo (sfondo, imperfetto), 'siamo andati' è la decisione/azione puntuale (passato prossimo)."
+  },
+  {
+    section: "Uso dei tempi",
+    badge: "badge-blue",
+    q: "L'otto novembre duemilaventitré, Sofia ___ (trovare) una gonna bellissima in saldo.",
+    opts: ["trovava", "trovò", "ha trovato", "trova"],
+    ans: 2,
+    exp: "<strong>Ha trovato</strong> è corretto. Una data precisa ('l'otto novembre') indica un momento specifico: si usa il passato prossimo."
+  },
+  {
+    section: "Contrasto",
+    badge: "badge-orange",
+    q: "Il negozio ___ (essere) grande e luminoso. C'___ (essere) i saldi.",
+    opts: [
+      "è stato / è stato",
+      "era / c'erano",
+      "era / c'è stato",
+      "è stato / c'erano"
+    ],
+    ans: 1,
+    exp: "<strong>Era / c'erano</strong> è corretto. Entrambe sono descrizioni della situazione (sfondo): si usa l'imperfetto per descrivere com'era il luogo."
+  },
+  {
+    section: "Forma verbale",
+    badge: "badge-green",
+    q: "Quale forma è corretta? Imperfetto di 'avere' alla prima persona singolare.",
+    opts: ["ho avuto", "avevo", "avrò", "ho"],
+    ans: 1,
+    exp: "<strong>Avevo</strong> è l'imperfetto di 'avere'. Esempio: 'Verso mezzogiorno Sofia aveva fame.'"
+  },
+  {
+    section: "Contrasto",
+    badge: "badge-orange",
+    q: "Trova la frase sbagliata.",
+    opts: [
+      "Da piccola giocavo sempre con i gatti.",
+      "Ieri ho comprato un cappotto nuovo.",
+      "Mentre mangiavo, ho ricevuto un messaggio.",
+      "Un giorno andavo al cinema e ho visto un film bellissimo."
+    ],
+    ans: 3,
+    exp: "<strong>'Un giorno andavo al cinema'</strong> è sbagliato. 'Un giorno' indica un evento specifico e puntuale: si deve usare il passato prossimo — 'un giorno sono andata al cinema'."
+  },
+  {
+    section: "Uso dei tempi",
+    badge: "badge-blue",
+    q: "Ogni mattina da bambina, Sofia ___ (svegliarsi) presto e ___ (fare) colazione con i nonni.",
+    opts: [
+      "si è svegliata / ha fatto",
+      "si svegliava / faceva",
+      "si sveglia / fa",
+      "si svegliava / ha fatto"
+    ],
+    ans: 1,
+    exp: "<strong>Si svegliava / faceva</strong> è corretto. 'Ogni mattina' indica un'abitudine ripetuta nel passato: entrambi i verbi vanno all'imperfetto."
+  },
+  {
+    section: "Contrasto",
+    badge: "badge-orange",
+    q: "Quale connettore si usa normalmente con l'imperfetto?",
+    opts: [
+      "un giorno, all'improvviso",
+      "di solito, ogni giorno, sempre",
+      "ieri, stamattina, l'anno scorso",
+      "quando è successo, in quel momento"
+    ],
+    ans: 1,
+    exp: "<strong>Di solito, ogni giorno, sempre</strong> sono connettori tipici dell'imperfetto perché indicano abitudini o azioni ripetute. 'Un giorno', 'ieri', 'stamattina' si usano con il passato prossimo."
+  },
+  {
+    section: "Avverbi di luogo",
+    badge: "badge-purple",
+    q: "La scuola è ___ casa mia — ci vado in cinque minuti!",
+    opts: ["lontana", "vicina", "dietro", "fuori"],
+    ans: 1,
+    exp: "<strong>Vicina</strong> è corretto. 'Vicino/a' indica piccola distanza. Si accorda con il sostantivo: la scuola (femminile) → vicina. Il contrario è 'lontano/a'."
+  },
+  {
+    section: "Avverbi di luogo",
+    badge: "badge-purple",
+    q: "Il gatto dorme ___ al divano. Non si vede, ma è lì!",
+    opts: ["sopra", "vicino", "dietro", "dentro"],
+    ans: 2,
+    exp: "<strong>Dietro</strong> indica posizione posteriore — il gatto è nascosto nella parte di dietro del divano. Contrario: 'davanti'."
+  },
+  {
+    section: "Avverbi di luogo",
+    badge: "badge-purple",
+    q: "Il libro non è sul tavolo — è ___, per terra.",
+    opts: ["sopra", "fuori", "sotto", "dietro"],
+    ans: 2,
+    exp: "<strong>Sotto</strong> indica posizione inferiore. Contrario: 'sopra'. Esempio: 'Il gatto è sotto il letto. Il cappello è sopra l'armadio.'"
+  },
+  {
+    section: "Avverbi di luogo",
+    badge: "badge-purple",
+    q: "Non aprire la finestra — fa freddo ___!",
+    opts: ["dentro", "vicino", "sopra", "fuori"],
+    ans: 3,
+    exp: "<strong>Fuori</strong> indica posizione esterna, all'aperto. Contrario: 'dentro'. Esempio: 'Fa freddo fuori, ma è caldo dentro casa.'"
+  },
+  {
+    section: "Ripasso",
+    badge: "badge-teal",
+    q: "Ti ___ i film italiani?",
+    opts: ["piace", "piacciono", "piacono", "piacete"],
+    ans: 1,
+    exp: "<strong>Piacciono</strong> è corretto. Con 'piacere', il verbo si accorda con la cosa che piace, non con la persona: 'i film' è plurale → piacciono. Con una cosa sola: 'Ti piace il cinema?'"
+  },
+  {
+    section: "Ripasso",
+    badge: "badge-teal",
+    q: "Abito ___ Bologna da due anni.",
+    opts: ["in", "a", "da", "di"],
+    ans: 1,
+    exp: "<strong>A</strong> è la preposizione corretta con le città. Si dice 'a Bologna', 'a Roma', 'a Milano'. Con i paesi invece si usa 'in': 'in Italia', 'in Francia'."
+  },
+  {
+    section: "Ripasso",
+    badge: "badge-teal",
+    q: "Ho dimenticato ___ zaino a casa!",
+    opts: ["il mio", "la mia", "i miei", "mio"],
+    ans: 0,
+    exp: "<strong>Il mio</strong> è corretto. Il possessivo si accorda con il sostantivo: 'lo zaino' è maschile singolare → il mio zaino. (Attenzione: 'il mio', non 'mio' — i possessivi in italiano vogliono l'articolo, tranne con i familiari al singolare.)"
+  },
+  {
+    section: "Ripasso",
+    badge: "badge-teal",
+    q: "Per andare in centro, ___ prendere il tram numero 14.",
+    opts: ["sai", "sa", "si deve", "conosci"],
+    ans: 2,
+    exp: "<strong>Si deve</strong> è corretto per dare un'indicazione impersonale. 'Sai / conosci' si usano per chiedere se qualcuno ha una conoscenza, non per dare istruzioni generali."
+  }
+];
+
+const sectionData = {
+  "Uso dei tempi":   { color: "#2E6DA4", bg: "#DEEAF5" },
+  "Forma verbale":   { color: "#3E7A2A", bg: "#E7F4DD" },
+  "Contrasto":       { color: "#A0510A", bg: "#FFF0E0" },
+  "Avverbi di luogo":{ color: "#6B3FA0", bg: "#F0EAF8" },
+  "Ripasso":         { color: "#2A7A6A", bg: "#E0F4F0" },
+};
+
+let current = 0;
+let score = 0;
+let selected = null;
+let confirmed = false;
+let answers = [];
+
+function render() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById("q-counter").textContent = `Domanda ${current + 1} di ${total}`;
+  document.getElementById("score-label").textContent = `${score} correct${score === 1 ? "a" : "e"}`;
+  document.getElementById("progress-fill").style.width = `${(current / total) * 100}%`;
+
+  const badge = document.getElementById("section-badge");
+  badge.textContent = q.section;
+  badge.className = `section-badge`;
+  const sd = sectionData[q.section];
+  badge.style.background = sd.bg;
+  badge.style.color = sd.color;
+
+  document.getElementById("question-text").textContent = q.q;
+
+  const container = document.getElementById("options");
+  container.innerHTML = "";
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = `<span class="option-letter">${String.fromCharCode(65+i)}</span>${opt}`;
+    btn.onclick = () => select(i);
+    btn.id = `opt-${i}`;
+    container.appendChild(btn);
+  });
+
+  document.getElementById("explanation").className = "explanation";
+  document.getElementById("explanation").innerHTML = "";
+
+  const conf = document.getElementById("btn-confirm");
+  const nxt  = document.getElementById("btn-next");
+  conf.className = "btn btn-gray";
+  conf.classList.remove("hidden");
+  nxt.classList.add("hidden");
+
+  selected = null;
+  confirmed = false;
+}
+
+function select(i) {
+  if (confirmed) return;
+  selected = i;
+  document.querySelectorAll(".option").forEach((el, idx) => {
+    el.className = "option" + (idx === i ? " selected" : "");
+  });
+  document.getElementById("btn-confirm").className = "btn btn-blue";
+}
+
+function confirm_answer() {
+  if (selected === null || confirmed) return;
+  confirmed = true;
+  const q = questions[current];
+  const correct = selected === q.ans;
+  if (correct) score++;
+  answers.push({ correct });
+
+  document.querySelectorAll(".option").forEach((el, idx) => {
+    if (idx === q.ans) {
+      el.className = "option correct";
+      el.querySelector(".option-letter").textContent = "✓";
+    } else if (idx === selected && !correct) {
+      el.className = "option wrong";
+      el.querySelector(".option-letter").textContent = "✗";
+    } else {
+      el.className = "option disabled";
+    }
+  });
+
+  const expEl = document.getElementById("explanation");
+  expEl.innerHTML = q.exp;
+  expEl.className = `explanation show ${correct ? "correct-exp" : "wrong-exp"}`;
+
+  document.getElementById("btn-confirm").classList.add("hidden");
+  const nxt = document.getElementById("btn-next");
+  nxt.classList.remove("hidden");
+  nxt.textContent = current + 1 >= questions.length ? "Vedi risultati →" : "Prossima →";
+}
+
+function next_question() {
+  current++;
+  if (current >= questions.length) {
+    show_results();
+  } else {
+    render();
+  }
+}
+
+function show_results() {
+  document.getElementById("quiz-card").classList.add("hide");
+  document.getElementById("result-screen").classList.add("show");
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById("result-emoji").textContent = pct >= 80 ? "🎉" : pct >= 60 ? "👍" : "💪";
+  document.getElementById("result-score").textContent = `${score} / ${total}`;
+  document.getElementById("result-score").style.color = pct >= 80 ? "#3E7A2A" : pct >= 60 ? "#2E6DA4" : "#C0392B";
+  document.getElementById("result-pct").textContent = `${pct}% corretto`;
+  document.getElementById("result-msg").textContent = pct >= 80
+    ? "Ottimo! Hai capito bene la differenza tra i due tempi."
+    : pct >= 60
+    ? "Bene! Rileggi le spiegazioni degli errori e riprova."
+    : "Continua a esercitarti — ci riesci!";
+
+  const fill = document.getElementById("result-fill");
+  fill.style.background = pct >= 80 ? "#72C743" : pct >= 60 ? "#2E6DA4" : "#E74C3C";
+  setTimeout(() => { fill.style.width = pct + "%"; }, 100);
+
+  const secRes = document.getElementById("section-results");
+  secRes.innerHTML = "";
+  Object.keys(sectionData).forEach(sec => {
+    const secQs = questions.filter(q => q.section === sec);
+    let correct = 0;
+    secQs.forEach(q => { if (answers[questions.indexOf(q)]?.correct) correct++; });
+    const sd = sectionData[sec];
+    secRes.innerHTML += `
+      <div class="section-row" style="background:${sd.bg}">
+        <div class="dot" style="background:${sd.color}"></div>
+        <span style="flex:1;font-weight:600;color:${sd.color}">${sec}</span>
+        <span style="font-weight:700;color:${sd.color}">${correct}/${secQs.length}</span>
+      </div>`;
+  });
+
+  document.getElementById("progress-fill").style.width = "100%";
+  document.getElementById("q-counter").textContent = `Completato!`;
+}
+
+function restart() {
+  current = 0; score = 0; selected = null; confirmed = false; answers = [];
+  document.getElementById("quiz-card").classList.remove("hide");
+  document.getElementById("result-screen").classList.remove("show");
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
